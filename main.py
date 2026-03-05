@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from database import SessionLocal
@@ -6,6 +6,8 @@ from fastapi.middleware.cors import CORSMiddleware
 import psutil
 import platform
 import os
+import plistlib
+from pathlib import Path
 
 app = FastAPI()
 
@@ -51,6 +53,69 @@ def get_running_agents():
 
     finally:
         db.close()
+
+@app.get("/agents/{name}/logs")
+def get_agent_logs(name: str):
+
+    db = SessionLocal()
+
+    try:
+        # Get plist path
+        result = db.execute(
+            text("SELECT plist_path FROM agents WHERE name = :name"),
+            {"name": name}
+        ).fetchone()
+
+        if not result:
+            raise HTTPException(status_code=404, detail="Agent not found")
+
+        plist_path = result[0]
+
+        if not Path(plist_path).exists():
+            raise HTTPException(status_code=404, detail="Plist file not found")
+
+        # Parse plist
+        with open(plist_path, "rb") as f:
+            plist = plistlib.load(f)
+
+        logs = {
+            "log": "",
+            "stdout": "",
+            "stderr": ""
+        }
+
+        for key, value in plist.items():
+
+            if not isinstance(value, str):
+                continue
+
+            if not value.endswith((".log", ".out", ".err")):
+                continue
+
+            path = Path(value)
+
+            if not path.exists():
+                continue
+
+            try:
+                content = path.read_text()[-50000:]
+            except:
+                content = "Unable to read log."
+
+            if value.endswith(".log"):
+                logs["log"] = content
+
+            elif value.endswith(".out"):
+                logs["stdout"] = content
+
+            elif value.endswith(".err"):
+                logs["stderr"] = content
+
+        return logs
+
+    finally:
+        db.close()
+
 
 @app.get("/system")
 def get_system_info():
