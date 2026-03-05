@@ -1,0 +1,26 @@
+uvicorn==0.41.0
+# Drivers (pick the right one per Python version):
+psycopg[binary]==3.2.11; python_version >= "3.13"
+psycopg2-binary==2.9.9; python_version < "3.13"
+fastapi==0.135.0
+python-dotenv==1.2.1
+requests==2.32.5
+SQLAlchemy==2.0.47
+
+pydantic==2.12.5
+pydantic_core==2.41.5
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.1
+requests==2.32.5
+rsa==4.9.1
+six==1.17.0
+SQLAlchemy==2.0.47
+starlette==0.52.1
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+urllib3==2.6.3
+uvicorn==0.41.0
+# Drivers (pick the right one per Python version):
+psycopg[binary]==3.2.11; python_version >= "3.13"
+psycopg2-binary==2.9.9; python_version < "3.13"
+psutil
